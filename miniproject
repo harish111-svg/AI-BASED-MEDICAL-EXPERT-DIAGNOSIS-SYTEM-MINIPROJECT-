@@ -1,0 +1,62 @@
+rules = [
+    {"if": ["fever", "cough"], "then": "flu"},
+    {"if": ["fever", "headache"], "then": "typhoid"},
+    {"if": ["sneezing", "runny nose"], "then": "cold"},
+    {"if": ["fever", "rash"], "then": "measles"},
+    {"if": ["fatigue", "weight loss"], "then": "diabetes"}
+]
+
+def forward_chaining(facts):
+    inferred = set()
+    while True:
+        new_inference = False
+        for rule in rules:
+            if rule["then"] not in facts and all(cond in facts for cond in rule["if"]):
+                print(f"Inferred: {rule['then']} from {rule['if']}")
+                facts.add(rule["then"])
+                inferred.add(rule["then"])
+                new_inference = True
+        if not new_inference:
+            break
+    return inferred
+
+def backward_chaining(goal, facts, visited=None):
+    if visited is None:
+        visited = set()
+    if goal in facts:
+        return True
+    if goal in visited:
+        return False
+    visited.add(goal)
+
+    for rule in rules:
+        if rule["then"] == goal:
+            if all(backward_chaining(cond, facts, visited) for cond in rule["if"]):
+                print(f"Inferred (backward): {goal} from {rule['if']}")
+                facts.add(goal)
+                return True
+    return False
+
+if __name__ == "__main__":
+    print("\n--- AI-Based Medical Diagnosis Expert System ---")
+    symptoms = input("Enter observed symptoms (comma separated): ").lower().replace(" ", "").split(",")
+    facts = set(symptoms)
+
+    print("\nApplying Forward Chaining...\n")
+    inferred_diseases = forward_chaining(facts)
+
+    if inferred_diseases:
+        print("\nPossible Diagnosed Diseases:")
+        for disease in inferred_diseases:
+            print(f" - {disease.capitalize()}")
+    else:
+        print("No disease could be inferred using forward chaining.")
+
+    goal = input("\nEnter a disease to verify (for backward chaining): ").lower()
+    print(f"\nChecking if {goal.capitalize()} can be inferred...\n")
+
+    if backward_chaining(goal, facts):
+        print(f"✅ The system confirms that you may have {goal.capitalize()}.")
+    else:
+        print(f"❌ The system cannot confirm {goal.capitalize()} based on given symptoms.")
+
